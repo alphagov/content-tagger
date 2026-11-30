@@ -23,6 +23,7 @@ module ContentTagger
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 8.1
+    Rails.autoloaders.main.inflector.inflect("csv_file_validator" => "CSVFileValidator")
 
     # Configure denylisted tag types by publishing app
     config.denylisted_tag_types = config_for(:denylisted_tag_types)
@@ -49,5 +50,8 @@ module ContentTagger
 
     # Don't generate system test files.
     config.generators.system_tests = nil
+
+    # cap upload sizes
+    config.file_upload_limit = 200.megabytes
   end
 end
