@@ -29,6 +29,9 @@ en:
     view_tagged_pages: "View tagged pages"
   tag_import:
     upload_sheet: Upload tags
+    google_csv: "Google CSV"
+    csv: "CSV"
+    csv_file: "Select CSV file"
     upload: Upload
     refresh: Refresh spreadsheet
     sheet_url: Spreadsheet URL
