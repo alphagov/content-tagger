@@ -8,6 +8,8 @@ module BulkTagging
     )
     validates_with GoogleUrlValidator
 
+    has_one_attached :file
+
     has_many :tag_mappings, dependent: :destroy, as: :tagging_source
     has_one :added_by, class_name: "User", primary_key: :user_uid, foreign_key: :uid
 
