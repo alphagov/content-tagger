@@ -88,9 +88,9 @@ private
   end
 
   def tagging_spreadsheet_params
-    taggging_params = params.require(:bulk_tagging_tagging_spreadsheet).permit(:url, :description)
-    taggging_params["url"] = taggging_params["url"].strip
+    tagging_params = params.require(:bulk_tagging_tagging_spreadsheet).permit(:url, :file, :description)
+    tagging_params[:url] = tagging_params[:url].strip if tagging_params[:url].present?
 
-    taggging_params
+    tagging_params
   end
 end
