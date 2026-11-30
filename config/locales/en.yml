@@ -28,7 +28,7 @@ en:
     search_button: "Search"
     view_tagged_pages: "View tagged pages"
   tag_import:
-    upload_sheet: Upload spreadsheet
+    upload_sheet: Upload tags
     upload: Upload
     refresh: Refresh spreadsheet
     sheet_url: Spreadsheet URL
