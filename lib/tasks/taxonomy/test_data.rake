@@ -34,6 +34,44 @@ namespace :test_data do
     Services.publishing_api.publish(taxon_content_id, nil, locale: "en")
   end
 
+  desc "Add 20 test taxons"
+  task add_test_taxons: [:environment] do
+    20.times do |i|
+      taxon_payload = {
+        base_path: "/test-taxon-#{i + 1}",
+        document_type: "taxon",
+        schema_name: "taxon",
+        title: "Test Taxon #{i + 1}",
+        description: "Test taxon description #{i + 1}",
+        publishing_app: "content-tagger",
+        rendering_app: "collections",
+        public_updated_at: Time.zone.local(1985, 7, 24, 1, 2, 3).iso8601,
+        locale: "en",
+        details: {
+          internal_name: "Test Taxon #{i + 1}",
+          visible_to_departmental_editors: true,
+        },
+        routes: [
+          { path: "/test-taxon-#{i + 1}", type: "exact" },
+        ],
+        update_type: "major",
+        phase: "live",
+      }
+
+      # This is the GOV.UK homepage taxon content ID
+      taxon_links = {
+        links: {
+          root_taxon: %w[f3bbdec2-0e62-4520-a7fd-6ffd5d36e03a],
+        },
+      }
+
+      taxon_content_id = SecureRandom.uuid
+      Services.publishing_api.put_content(taxon_content_id, taxon_payload)
+      Services.publishing_api.patch_links(taxon_content_id, taxon_links)
+      Services.publishing_api.publish(taxon_content_id, nil, locale: "en")
+    end
+  end
+
   desc "Add test answer edition"
   task add_test_answer_edition: [:environment] do
     document_content_id = "4fcfb16d-3483-484d-911d-b2c7802d754d"
