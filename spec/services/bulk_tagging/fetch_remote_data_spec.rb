@@ -6,6 +6,44 @@ module BulkTagging
       let(:url) { tagging_spreadsheet.url }
       let(:tagging_spreadsheet) { create(:tagging_spreadsheet) }
 
+      context "with an attached file" do
+        let(:tagging_spreadsheet) do
+          build(:tagging_spreadsheet, url: nil).tap do |spreadsheet|
+            csv = <<~CSV
+              content_id,taxon_id,content_base_path,link_title,link_content_id
+              content,taxon,/content-1/,Education,education-content-id
+              content,taxon,/content-2/,Early Years,early-years-content-id
+            CSV
+            spreadsheet.file.attach(io: StringIO.new(csv), filename: "tags.csv", content_type: "text/csv")
+            spreadsheet.save!
+          end
+        end
+
+        it "creates tag mappings from the attached data without making an HTTP request" do
+          expect(HTTParty).not_to receive(:get)
+
+          expect(described_class.call(tagging_spreadsheet)).to be_empty
+          expect(tagging_spreadsheet.tag_mappings.pluck(:content_base_path)).to eq(%w[/content-1/ /content-2/])
+        end
+
+        it "reports a failure to read the attachment" do
+          allow(tagging_spreadsheet.file).to receive(:download).and_raise(ActiveStorage::FileNotFoundError)
+          expect(GovukError).to receive(:notify).with(instance_of(ActiveStorage::FileNotFoundError))
+
+          expect(described_class.call(tagging_spreadsheet)).to include(/problem downloading the spreadsheet/i)
+          expect(tagging_spreadsheet.tag_mappings).to be_empty
+        end
+
+        it "prefers the URL when both sources are present" do
+          tagging_spreadsheet.update!(url: google_sheet_url(key: "mykey", gid: "mygid"))
+          stub_request(:get, tagging_spreadsheet.url).to_return(body: google_sheet_fixture, status: 200)
+          expect(tagging_spreadsheet.file).not_to receive(:download)
+
+          expect(described_class.call(tagging_spreadsheet)).to be_empty
+          expect(tagging_spreadsheet.tag_mappings.count).to eq(2)
+        end
+      end
+
       context "with a valid response" do
         before do
           stub_request(:get, url).to_return(body: google_sheet_fixture, status: 200)
