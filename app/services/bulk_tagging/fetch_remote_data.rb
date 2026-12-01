@@ -34,6 +34,7 @@ module BulkTagging
     end
 
     def save_row(row)
+      Rails.logger.info "Saving row for tagging spreadsheet with ID: #{tagging_spreadsheet.id}"
       TagMapping.create!(
         tagging_source: tagging_spreadsheet,
         content_base_path: cast_and_strip(row["content_base_path"]),

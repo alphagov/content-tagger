@@ -5,6 +5,7 @@ class InitialTaggingImport
   sidekiq_options retry: false
 
   def perform(tagging_spreadsheet_id)
+    Rails.logger.info "InitialTaggingImport job pulled for tagging spreadsheet with ID: #{tagging_spreadsheet_id}"
     tagging_spreadsheet = BulkTagging::TaggingSpreadsheet.find(tagging_spreadsheet_id)
     errors = BulkTagging::FetchRemoteData.call(tagging_spreadsheet)
 
