@@ -17,7 +17,7 @@ module BulkTagging
       end
 
       it "accepts and persists a file without a URL" do
-        content = "content_id,taxon_id\ncontent,taxon\n"
+        content = "content_base_path,link_content_id,link_title"
         attach_csv(spreadsheet, content)
 
         expect { spreadsheet.save! }.not_to raise_error
@@ -38,7 +38,7 @@ module BulkTagging
 
       it "validates an existing blob attached by signed ID" do
         blob = ActiveStorage::Blob.create_and_upload!(
-          io: StringIO.new("content_id,taxon_id\n"),
+          io: StringIO.new("content_base_path,link_content_id,link_title\n"),
           filename: "tags.csv",
           content_type: "text/csv",
         )
