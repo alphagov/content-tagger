@@ -13,6 +13,7 @@ require "capybara/rails"
 require "gds_api/test_helpers/publishing_api"
 require "govuk_test"
 require "govuk_schemas/rspec_matchers"
+require "support/capybara_chrome_reset"
 
 Dir[Rails.root.join("spec/support/**/*.rb")].sort.each { |f| require f }
 Dir[Rails.root.join("spec/matchers/**/*.rb")].sort.each { |f| require f }
