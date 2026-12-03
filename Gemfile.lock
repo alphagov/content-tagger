@@ -135,7 +135,7 @@ GEM
       sass-embedded (~> 1.63)
     date (3.6.0)
     diff-lcs (1.6.2)
-    domain_name (0.6.20260921)
+    domain_name (0.7.20261117)
     drb (2.2.3)
     erb (6.0.7)
     erb_lint (0.9.0)
@@ -166,7 +166,7 @@ GEM
     flipflop (2.8.0)
       activesupport (>= 4.0)
       terminal-table (>= 1.8)
-    gds-api-adapters (103.5.0)
+    gds-api-adapters (104.0.0)
       addressable
       link_header
       null_logger
@@ -306,10 +306,10 @@ GEM
     marcel (1.2.1)
     matrix (0.4.3)
     method_source (1.1.0)
-    mime-types (3.7.0)
+    mime-types (3.7.1)
       logger
       mime-types-data (~> 3.2025, >= 3.2025.0507)
-    mime-types-data (3.2026.0929)
+    mime-types-data (3.2026.1129)
     mini_mime (1.1.5)
     mini_portile2 (2.8.9)
     minitest (6.1.0)
