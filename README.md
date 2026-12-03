@@ -10,10 +10,30 @@ You can use the [GOV.UK Docker environment](https://github.com/alphagov/govuk-do
 
 **Use GOV.UK Docker to run any commands that follow.**
 
+To run a command inside the current app's container, prefix it with `govuk-docker exec content-tagger-app`. For example, to run the Rails console:
+
+```
+govuk-docker exec content-tagger-app bundle exec rails console
+```
+
 ### Running the test suite
 
 ```
-bundle exec rake
+govuk-docker exec content-tagger-app bundle exec rake
+```
+
+### Auto-fixing code style
+
+```
+govuk-docker exec content-tagger-app bundle exec rubocop -a
+```
+
+### Sidekiq
+
+This service uses Sidekiq to process background jobs. You can run Sidekiq in the GOV.UK Docker environment with:
+
+```bash
+govuk-docker exec content-tagger-app bundle exec sidekiq -C config/sidekiq.yml
 ```
 
 ## Further documentation
