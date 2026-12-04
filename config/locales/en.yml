@@ -18,6 +18,8 @@ en:
     invalid_path: Does not have the expected public path /spreadsheets/d/<id>/pub
     missing_gid: Is missing a Google Spreadsheet ID parameter (gid)
     missing_output: Is missing the parameter output as csv
+    invalid_csv: Must be a valid CSV file
+    csv_missing_headers: Must contain content_base_path link_content_id link_title columns
     spreadsheet_download_error: There is a problem downloading the spreadsheet, please make sure the URL works.
     circular_dependency:
       on_self: "Includes the taxon being edited - you can't set a taxon as the parent of itself."
@@ -28,7 +30,10 @@ en:
     search_button: "Search"
     view_tagged_pages: "View tagged pages"
   tag_import:
-    upload_sheet: Upload spreadsheet
+    upload_sheet: Upload tags
+    google_csv: "Google CSV"
+    csv: "CSV"
+    csv_file: "Select CSV file"
     upload: Upload
     refresh: Refresh spreadsheet
     sheet_url: Spreadsheet URL
