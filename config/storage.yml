@@ -5,3 +5,8 @@ local:
 test:
   service: Disk
   root: <%= Rails.root.join("tmp/storage") %>
+
+amazon:
+  service: S3
+  region: <%= ENV["AWS_REGION"] %>
+  bucket: <%= ENV["ACTIVE_STORAGE_S3_BUCKET"] %>

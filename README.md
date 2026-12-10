@@ -36,6 +36,13 @@ This service uses Sidekiq to process background jobs. You can run Sidekiq in the
 govuk-docker exec content-tagger-app bundle exec sidekiq -C config/sidekiq.yml
 ```
 
+### Uploaded spreadsheets
+
+Integration, staging and production use S3 for uploaded spreadsheets. Set
+`ACTIVE_STORAGE_S3_BUCKET` to the environment's bucket name and `AWS_REGION` to its region for both the web and Sidekiq processes. The bucket must be
+provisioned separately, and both processes need IAM permissions to read, write
+and delete its objects. The AWS SDK uses its standard credential provider chain.
+
 ## Further documentation
 
 ### User account types and access permissions
