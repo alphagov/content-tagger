@@ -2,6 +2,7 @@ source "https://rubygems.org"
 
 gem "rails", "8.1.4.1"
 
+gem "aws-sdk-s3", "~> 1"
 gem "bootsnap", require: false
 gem "bootstrap-kaminari-views"
 gem "dartsass-rails"
