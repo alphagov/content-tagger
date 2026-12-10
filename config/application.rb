@@ -5,7 +5,7 @@ require "rails"
 require "active_model/railtie"
 require "active_job/railtie"
 require "active_record/railtie"
-# require "active_storage/engine"
+require "active_storage/engine"
 require "action_controller/railtie"
 # require "action_mailer/railtie"
 # require "action_mailbox/engine"
@@ -23,6 +23,7 @@ module ContentTagger
   class Application < Rails::Application
     # Initialize configuration defaults for originally generated Rails version.
     config.load_defaults 8.1
+    Rails.autoloaders.main.inflector.inflect("csv_file_validator" => "CSVFileValidator")
 
     # Configure denylisted tag types by publishing app
     config.denylisted_tag_types = config_for(:denylisted_tag_types)

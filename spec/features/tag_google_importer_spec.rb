@@ -1,4 +1,4 @@
-RSpec.feature "Tag importer" do
+RSpec.feature "Tag Google importer" do
   include GoogleSheetHelper
   include PublishingApiHelper
 
@@ -92,11 +92,9 @@ RSpec.feature "Tag importer" do
   def when_i_provide_the_public_uri_of_this_spreadsheet
     publishing_api_has_taxons([])
 
-    visit root_path
-    click_link I18n.t("navigation.bulk_tag")
-
-    click_link I18n.t("navigation.tag_importer")
-    click_link I18n.t("tag_import.upload_sheet")
+    visit new_tagging_spreadsheet_path
+    expect(page).to have_text(I18n.t("tag_import.upload_sheet"))
+    click_link I18n.t("tag_import.google_csv")
     expect(page).to have_text(/how to generate a google spreadsheet url/i)
     fill_in I18n.t("tag_import.sheet_url"), with: google_sheet_url(key: SHEET_KEY, gid: SHEET_GID)
     click_button I18n.t("tag_import.upload")

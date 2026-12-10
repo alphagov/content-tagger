@@ -15,7 +15,7 @@ module BulkTagging
     end
 
     def call
-      response
+      @sheet_data = sheet_data
       process_spreadsheet
       errors
     rescue StandardError => e
@@ -34,6 +34,7 @@ module BulkTagging
     end
 
     def save_row(row)
+      Rails.logger.info "Saving row for tagging spreadsheet with ID: #{tagging_spreadsheet.id}"
       TagMapping.create!(
         tagging_source: tagging_spreadsheet,
         content_base_path: cast_and_strip(row["content_base_path"]),
@@ -49,23 +50,21 @@ module BulkTagging
     end
 
     def parsed_data
-      CSV.parse(sheet_data, headers: true)
+      CSV.parse(@sheet_data, headers: true)
     end
 
     def spreadsheet_download_error
       I18n.t("errors.spreadsheet_download_error")
     end
 
-    def response
-      @response = HTTParty.get tagging_spreadsheet.url
-      if @response.code == 200
-        @response
-      else
-        raise StandardError, "error code from httparty"
-      end
-    end
-
     def sheet_data
+      return tagging_spreadsheet.file.download if tagging_spreadsheet.url.blank? && tagging_spreadsheet.file.attached?
+
+      raise "No spreadsheet URL or file provided" if tagging_spreadsheet.url.blank?
+
+      response = HTTParty.get(tagging_spreadsheet.url)
+      raise StandardError, "error code from httparty" unless response.code == 200
+
       response.body
     end
   end

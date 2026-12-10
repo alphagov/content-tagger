@@ -19,6 +19,8 @@ class TaggingSpreadsheetsController < ApplicationController
       InitialTaggingImport.perform_async(tagging_spreadsheet.id)
       redirect_to tagging_spreadsheet_path(tagging_spreadsheet), success: I18n.t("tag_import.import_created")
     else
+      Rails.logger.error "Tagging spreadsheet validation failed: #{tagging_spreadsheet.errors.full_messages.join(', ')}"
+      flash[:error] = tagging_spreadsheet.errors.full_messages.join(", ")
       render :new, locals: { tagging_spreadsheet: }
     end
   end
@@ -88,9 +90,6 @@ private
   end
 
   def tagging_spreadsheet_params
-    taggging_params = params.require(:bulk_tagging_tagging_spreadsheet).permit(:url, :description)
-    taggging_params["url"] = taggging_params["url"].strip
-
-    taggging_params
+    params.require(:bulk_tagging_tagging_spreadsheet).permit(:url, :file, :description)
   end
 end

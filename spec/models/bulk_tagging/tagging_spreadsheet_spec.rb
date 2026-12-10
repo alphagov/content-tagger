@@ -1,5 +1,99 @@
 module BulkTagging
   RSpec.describe TaggingSpreadsheet do
+    describe "source validation" do
+      let(:spreadsheet) { build(:tagging_spreadsheet, url: nil) }
+
+      def attach_csv(record, content)
+        record.file.attach(io: StringIO.new(content), filename: "tags.csv", content_type: "text/csv")
+      end
+
+      it "requires a URL or a file" do
+        expect(spreadsheet).not_to be_valid
+        expect(spreadsheet.errors[:url]).to include("can't be blank")
+      end
+
+      it "accepts a URL without a file" do
+        expect(build(:tagging_spreadsheet)).to be_valid
+      end
+
+      it "accepts and persists a file without a URL" do
+        content = "content_base_path,link_content_id,link_title"
+        attach_csv(spreadsheet, content)
+
+        expect { spreadsheet.save! }.not_to raise_error
+        expect(spreadsheet.reload.url).to be_nil
+        expect(spreadsheet).to be_valid
+        expect(spreadsheet.file.download).to eq(content)
+      end
+
+      it "validates an uploaded file before it has been saved" do
+        upload = Rack::Test::UploadedFile.new(
+          Rails.root.join("public/example_spreadsheets/example_bulk_tag.csv"),
+          "text/csv",
+        )
+        spreadsheet.file.attach(upload)
+
+        expect(spreadsheet).to be_valid
+      end
+
+      it "validates an existing blob attached by signed ID" do
+        blob = ActiveStorage::Blob.create_and_upload!(
+          io: StringIO.new("content_base_path,link_content_id,link_title\n"),
+          filename: "tags.csv",
+          content_type: "text/csv",
+        )
+        spreadsheet.file.attach(blob.signed_id)
+
+        expect(spreadsheet).to be_valid
+      end
+
+      it "runs neither validator without a source" do
+        validators = described_class.validators.grep(GoogleUrlValidator) +
+          described_class.validators.grep(CSVFileValidator)
+        validators.each { |validator| expect(validator).not_to receive(:validate) }
+
+        spreadsheet.valid?
+      end
+
+      it "validates both sources when both are supplied" do
+        spreadsheet.url = "https://invalid.com"
+        attach_csv(spreadsheet, "wrong,headers\n")
+
+        expect(spreadsheet).not_to be_valid
+        expect(spreadsheet.errors[:url]).to be_present
+        expect(spreadsheet.errors[:file]).to include(I18n.t("errors.csv_missing_headers"))
+      end
+
+      it "rejects malformed CSV" do
+        attach_csv(spreadsheet, "content_id,taxon_id\n\"unclosed,taxon\n")
+
+        expect(spreadsheet).not_to be_valid
+        expect(spreadsheet.errors[:file]).to include(I18n.t("errors.invalid_csv"))
+      end
+
+      it "rejects a CSV without both required columns" do
+        attach_csv(spreadsheet, "content_id\ncontent\n")
+
+        expect(spreadsheet).not_to be_valid
+        expect(spreadsheet.errors[:file]).to include(I18n.t("errors.csv_missing_headers"))
+      end
+
+      it "rejects an empty file" do
+        attach_csv(spreadsheet, "")
+
+        expect(spreadsheet).not_to be_valid
+        expect(spreadsheet.errors[:file]).to include(I18n.t("errors.csv_missing_headers"))
+      end
+
+      it "does not run the URL validator for a blank URL" do
+        spreadsheet.url = ""
+        attach_csv(spreadsheet, "content_id,taxon_id,content_base_path,link_title,link_content_id\n")
+
+        expect(spreadsheet).to be_valid
+        expect(spreadsheet.errors[:url]).to be_empty
+      end
+    end
+
     describe "#state" do
       it "can be in an imported state" do
         expect(build(:tagging_spreadsheet, state: :imported)).to be_valid
