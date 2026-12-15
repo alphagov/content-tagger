@@ -107,6 +107,53 @@ module BulkTagging
       end
     end
 
+    describe "import progress" do
+      it "leaves historical import status and total unknown" do
+        expect(create(:tagging_spreadsheet).import_progress)
+          .to eq(status: nil, processed_rows: 0, total_rows: nil)
+      end
+
+      %w[queued running completed failed].each do |status|
+        it "accepts #{status} import status" do
+          expect(build(:tagging_spreadsheet, import_status: status)).to be_valid
+        end
+      end
+
+      it "rejects an unknown import status" do
+        expect(build(:tagging_spreadsheet, import_status: "invalid")).not_to be_valid
+      end
+
+      it "requires a non-negative integer processed row count" do
+        [nil, -1, 0.5].each do |count|
+          expect(build(:tagging_spreadsheet, import_processed_rows: count)).not_to be_valid
+        end
+      end
+
+      it "requires a non-negative integer total when known" do
+        [-1, 0.5].each do |count|
+          expect(build(:tagging_spreadsheet, import_total_rows: count)).not_to be_valid
+        end
+      end
+
+      it "claims queued work only once" do
+        spreadsheet = create(:tagging_spreadsheet, import_status: "queued")
+        another_instance = described_class.find(spreadsheet.id)
+
+        expect(spreadsheet.start_import!).to be(true)
+        expect(another_instance.start_import!).to be(false)
+        expect(another_instance.reload.import_status).to eq("running")
+      end
+
+      it "checks the persisted status before resetting a run" do
+        spreadsheet = create(:tagging_spreadsheet, import_status: "completed")
+        another_instance = described_class.find(spreadsheet.id)
+        spreadsheet.update!(import_status: "queued")
+
+        expect(another_instance.prepare_import!).to be(false)
+        expect(another_instance.reload.import_status).to eq("queued")
+      end
+    end
+
     describe "#state" do
       it "can be in an imported state" do
         expect(build(:tagging_spreadsheet, state: :imported)).to be_valid

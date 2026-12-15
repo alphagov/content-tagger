@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_30_154000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_093000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -108,6 +108,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_30_154000) do
     t.datetime "updated_at", precision: nil, null: false
     t.string "url"
     t.string "user_uid", null: false
+    t.text "csv_data"
+    t.string "csv_filename"
+    t.string "import_status"
+    t.integer "import_processed_rows", default: 0, null: false
+    t.integer "import_total_rows"
   end
 
   create_table "taxonomy_health_warnings", force: :cascade do |t|

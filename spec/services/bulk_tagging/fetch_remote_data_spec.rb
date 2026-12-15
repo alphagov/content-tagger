@@ -24,6 +24,8 @@ module BulkTagging
 
           expect(described_class.call(tagging_spreadsheet)).to be_empty
           expect(tagging_spreadsheet.tag_mappings.pluck(:content_base_path)).to eq(%w[/content-1/ /content-2/])
+          expect(tagging_spreadsheet.reload.import_progress)
+            .to eq(status: nil, processed_rows: 2, total_rows: 2)
         end
 
         it "reports a failure to read the attachment" do
@@ -32,6 +34,8 @@ module BulkTagging
 
           expect(described_class.call(tagging_spreadsheet)).to include(/problem downloading the spreadsheet/i)
           expect(tagging_spreadsheet.tag_mappings).to be_empty
+          expect(tagging_spreadsheet.reload.import_progress)
+            .to eq(status: nil, processed_rows: 0, total_rows: nil)
         end
 
         it "prefers the URL when both sources are present" do
@@ -54,6 +58,81 @@ module BulkTagging
 
           expect(TagMapping.all.map(&:content_base_path)).to eq(%w[/content-1/ /content-2/])
           expect(TagMapping.all.map(&:link_type)).to eq(%w[taxons taxons])
+          expect(tagging_spreadsheet.reload.import_progress)
+            .to eq(status: nil, processed_rows: 2, total_rows: 2)
+        end
+
+        it "persists intermediate progress before processing the next row" do
+          snapshots = []
+          allow(TagMapping).to receive(:create!).and_wrap_original do |original, **attributes|
+            snapshots << TaggingSpreadsheet.find(tagging_spreadsheet.id).import_progress
+            original.call(**attributes)
+          end
+
+          described_class.call(tagging_spreadsheet)
+
+          expect(snapshots).to eq([
+            { status: nil, processed_rows: 0, total_rows: 2 },
+            { status: nil, processed_rows: 1, total_rows: 2 },
+          ])
+        end
+
+        it "preserves the successful row count when a later row fails" do
+          error = ActiveRecord::RecordInvalid.new
+          saved_rows = 0
+          allow(TagMapping).to receive(:create!).and_wrap_original do |original, **attributes|
+            raise error if saved_rows == 1
+
+            saved_rows += 1
+            original.call(**attributes)
+          end
+          expect(GovukError).to receive(:notify).with(error)
+
+          expect(described_class.call(tagging_spreadsheet)).to eq([error])
+
+          expect(tagging_spreadsheet.reload.import_progress)
+            .to eq(status: nil, processed_rows: 1, total_rows: 2)
+          expect(tagging_spreadsheet.tag_mappings.count).to eq(1)
+        end
+
+        it "rolls back the mapping when persisting its progress fails" do
+          error = ActiveRecord::StatementInvalid.new("Counter update failed")
+          allow(tagging_spreadsheet).to receive(:increment!).with(:import_processed_rows).and_raise(error)
+          expect(GovukError).to receive(:notify).with(error)
+
+          expect(described_class.call(tagging_spreadsheet)).to eq([error])
+
+          expect(tagging_spreadsheet.tag_mappings).to be_empty
+          expect(tagging_spreadsheet.reload.import_processed_rows).to eq(0)
+        end
+
+        it "does not report a progress persistence failure as a download failure" do
+          error = ActiveRecord::StatementInvalid.new("Total update failed")
+          allow(tagging_spreadsheet).to receive(:update_columns).with(import_total_rows: 2).and_raise(error)
+          expect(GovukError).to receive(:notify).with(error)
+
+          expect(described_class.call(tagging_spreadsheet)).to eq([error])
+          expect(tagging_spreadsheet.reload.import_total_rows).to be_nil
+        end
+
+        it "records a known zero total for a header-only CSV" do
+          stub_request(:get, url).to_return(body: "content_base_path,link_title,link_content_id\n", status: 200)
+
+          expect(described_class.call(tagging_spreadsheet)).to be_empty
+
+          expect(tagging_spreadsheet.reload.import_progress)
+            .to eq(status: nil, processed_rows: 0, total_rows: 0)
+        end
+
+        it "reports malformed CSV with an unknown total" do
+          stub_request(:get, url).to_return(body: "content_base_path\n\"unclosed", status: 200)
+          expect(GovukError).to receive(:notify).with(instance_of(CSV::MalformedCSVError))
+
+          expect(described_class.call(tagging_spreadsheet)).to contain_exactly(instance_of(CSV::MalformedCSVError))
+
+          expect(tagging_spreadsheet.reload.import_progress)
+            .to eq(status: nil, processed_rows: 0, total_rows: nil)
+          expect(tagging_spreadsheet.tag_mappings).to be_empty
         end
 
         it "handles superfluous whitespace when creating tag_mappings" do
@@ -102,6 +181,8 @@ module BulkTagging
 
           expect(TagMapping.count).to eq(2)
           expect(TagMapping.all.map(&:content_base_path)).to eq(%w[/content-1/ /content-1/])
+          expect(tagging_spreadsheet.reload.import_processed_rows).to eq(2)
+          expect(tagging_spreadsheet.import_total_rows).to eq(2)
         end
       end
 

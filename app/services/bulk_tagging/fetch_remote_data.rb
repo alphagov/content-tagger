@@ -15,21 +15,30 @@ module BulkTagging
     end
 
     def call
-      @sheet_data = sheet_data
+      begin
+        @sheet_data = sheet_data
+      rescue StandardError => e
+        GovukError.notify(e)
+        return [spreadsheet_download_error]
+      end
+
       process_spreadsheet
       errors
-    rescue StandardError => e
-      GovukError.notify(e)
-      [spreadsheet_download_error]
     end
 
   private
 
     def process_spreadsheet
-      parsed_data.each do |row|
-        save_row(row)
+      rows = parsed_data
+      tagging_spreadsheet.update_columns(import_total_rows: rows.size)
+      rows.each do |row|
+        TagMapping.transaction do
+          save_row(row)
+          tagging_spreadsheet.increment!(:import_processed_rows)
+        end
       end
     rescue StandardError => e
+      GovukError.notify(e)
       errors << e
     end
 

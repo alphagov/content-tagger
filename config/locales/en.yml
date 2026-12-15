@@ -43,6 +43,16 @@ en:
     import_created: Your spreadsheet is now uploading. This can take a few minutes. Refresh this page to see which pages are ready to tag.
     import_refetched: Your spreadsheet is now re-uploading. This can take a few minutes. Refresh this page to see which pages are ready to tag.
     import_removed: Import has been removed.
+    import_in_progress: Your spreadsheet import is already queued or running. Refresh this page to see its progress.
+    import_progress:
+      title: Spreadsheet import progress
+      status:
+        queued: Import queued
+        running: Import in progress
+        completed: Import complete
+        failed: Import failed
+      total_unknown: "%{processed} rows processed; total row count not available yet."
+      rows: "%{processed} of %{total} rows processed."
     errors:
       invalid_content_id: We could not find this URL on GOV.UK.
       invalid_link_types: Invalid link types found - only taxons are allowed.

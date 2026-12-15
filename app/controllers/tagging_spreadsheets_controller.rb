@@ -13,10 +13,11 @@ class TaggingSpreadsheetsController < ApplicationController
     tagging_spreadsheet = BulkTagging::TaggingSpreadsheet.new(tagging_spreadsheet_params)
     tagging_spreadsheet.user_uid = current_user.uid
     tagging_spreadsheet.state = "uploaded"
+    tagging_spreadsheet.import_status = "queued"
 
     if tagging_spreadsheet.valid?
       tagging_spreadsheet.save!
-      InitialTaggingImport.perform_async(tagging_spreadsheet.id)
+      enqueue_import(tagging_spreadsheet)
       redirect_to tagging_spreadsheet_path(tagging_spreadsheet), success: I18n.t("tag_import.import_created")
     else
       Rails.logger.error "Tagging spreadsheet validation failed: #{tagging_spreadsheet.errors.full_messages.join(', ')}"
@@ -29,6 +30,7 @@ class TaggingSpreadsheetsController < ApplicationController
     render :show,
            locals: {
              tagging_spreadsheet:,
+             import_progress: tagging_spreadsheet.import_progress,
              aggregated_tag_mappings: presented_aggregated_tag_mappings,
              completed_tag_mappings: aggregated_tag_mappings.count(&:completed?),
              total_tag_mappings: aggregated_tag_mappings.count,
@@ -48,9 +50,12 @@ class TaggingSpreadsheetsController < ApplicationController
   end
 
   def refetch
-    tagging_spreadsheet.tag_mappings.delete_all
-    tagging_spreadsheet.update!(state: "uploaded")
-    InitialTaggingImport.perform_async(tagging_spreadsheet.id)
+    unless tagging_spreadsheet.prepare_import!
+      redirect_to tagging_spreadsheet_path(tagging_spreadsheet), notice: I18n.t("tag_import.import_in_progress")
+      return
+    end
+
+    enqueue_import(tagging_spreadsheet)
 
     redirect_to tagging_spreadsheet_path(tagging_spreadsheet), success: I18n.t("tag_import.import_refetched")
   end
@@ -69,7 +74,14 @@ class TaggingSpreadsheetsController < ApplicationController
 private
 
   def tagging_spreadsheet
-    BulkTagging::TaggingSpreadsheet.find(params[:id] || params.fetch(:tagging_spreadsheet_id))
+    @tagging_spreadsheet ||= BulkTagging::TaggingSpreadsheet.find(params[:id] || params.fetch(:tagging_spreadsheet_id))
+  end
+
+  def enqueue_import(spreadsheet)
+    InitialTaggingImport.perform_async(spreadsheet.id) || raise("Initial tagging import was not enqueued")
+  rescue StandardError => e
+    spreadsheet.fail_import!(e.message)
+    raise
   end
 
   def tag_mappings

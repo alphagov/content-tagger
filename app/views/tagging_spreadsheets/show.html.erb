@@ -2,6 +2,24 @@
   <%= link_to I18n.t("tag_import.refresh"), tagging_spreadsheet_refetch_path(tagging_spreadsheet), method: :post, class: "btn btn-md btn-default" %>
 <% end %>
 
+<% if import_progress[:status].present? %>
+  <% progress_alert_class = { "queued" => "info", "running" => "info", "completed" => "success", "failed" => "danger" }.fetch(import_progress[:status], "info") %>
+  <section class="alert alert-<%= progress_alert_class %>" aria-live="polite">
+    <h2 class="h4"><%= I18n.t("tag_import.import_progress.title") %></h2>
+    <p><strong><%= I18n.t("tag_import.import_progress.status.#{import_progress[:status]}") %></strong></p>
+    <p>
+      <% if import_progress[:total_rows].nil? %>
+        <%= I18n.t("tag_import.import_progress.total_unknown", processed: import_progress[:processed_rows]) %>
+      <% else %>
+        <%= I18n.t("tag_import.import_progress.rows", processed: import_progress[:processed_rows], total: import_progress[:total_rows]) %>
+      <% end %>
+    </p>
+    <% if import_progress[:total_rows].to_i.positive? %>
+      <progress max="<%= import_progress[:total_rows] %>" value="<%= import_progress[:processed_rows] %>" aria-label="<%= I18n.t("tag_import.import_progress.rows", processed: import_progress[:processed_rows], total: import_progress[:total_rows]) %>"></progress>
+    <% end %>
+  </section>
+<% end %>
+
   <p>
     <%= link_to I18n.t("tag_import.start_tagging"), tagging_spreadsheet_publish_tags_path(tagging_spreadsheet), method: :post, class: "btn btn-lg btn-success" %>
   </p>

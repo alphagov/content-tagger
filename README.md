@@ -43,6 +43,24 @@ Integration, staging and production use S3 for uploaded spreadsheets. Set
 provisioned separately, and both processes need IAM permissions to read, write
 and delete its objects. The AWS SDK uses its standard credential provider chain.
 
+### Initial import progress
+
+`TaggingSpreadsheetsController#show` supplies an `import_progress` local with
+`status`, `processed_rows`, and `total_rows` keys. Reload the page to read the
+latest persisted progress; no polling is required.
+
+Status is `queued`, `running`, `completed`, or `failed`. Processed rows count
+successfully saved tag mappings, including separate rows for the same base path.
+Total rows is `nil` until the CSV has been parsed, and zero for a CSV with no
+data rows. Partial counts are retained on failure; details are available in
+`tagging_spreadsheet.error_message`. Historical imports have a `nil` status.
+
+This tracks loading spreadsheet rows, not publishing tags. The existing
+workflow state and publishing-progress locals are unchanged. Refreshing a
+queued or running import leaves it intact; refreshing a finished import resets
+its progress and queues a new run. Hard worker termination may leave a run marked
+as running; automatic stale-job recovery is not provided.
+
 ## Further documentation
 
 ### User account types and access permissions
