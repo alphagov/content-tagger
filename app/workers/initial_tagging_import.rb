@@ -6,7 +6,7 @@ class InitialTaggingImport
 
   def perform(tagging_spreadsheet_id)
     tagging_spreadsheet = BulkTagging::TaggingSpreadsheet.find(tagging_spreadsheet_id)
-    errors = BulkTagging::FetchRemoteData.call(tagging_spreadsheet)
+    errors = BulkTagging::ImportCsvData.call(tagging_spreadsheet)
 
     if errors.any?
       tagging_spreadsheet.update!(state: "errored", error_message: errors.join("\n"))
