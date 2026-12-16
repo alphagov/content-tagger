@@ -18,6 +18,22 @@ module BulkTagging
       end
     end
 
+    describe "#csv_file" do
+      it "is required when creating a tagging spreadsheet" do
+        tagging_spreadsheet = build(:tagging_spreadsheet, csv_file: nil)
+
+        expect(tagging_spreadsheet).not_to be_valid
+        expect(tagging_spreadsheet.errors[:csv_file]).to be_present
+      end
+
+      it "is not required to update a legacy tagging spreadsheet imported from a URL" do
+        tagging_spreadsheet = build(:tagging_spreadsheet, csv_file: nil, url: "https://docs.google.com/spreadsheets/d/key/pub")
+        tagging_spreadsheet.save!(validate: false)
+
+        expect(tagging_spreadsheet.update(state: "errored")).to be(true)
+      end
+    end
+
     describe "#mark_as_deleted" do
       it "updates the deleted_at date" do
         tagging_spreadsheet = build(:tagging_spreadsheet)

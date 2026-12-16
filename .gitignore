@@ -11,6 +11,10 @@
 /log/*
 !/log/.keep
 /tmp/*
+
+# Ignore uploaded files in development.
+/storage/*
+!/storage/.keep
 /coverage
 /app/assets/builds/*
 !/app/assets/builds/.keep

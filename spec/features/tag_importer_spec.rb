@@ -1,17 +1,15 @@
 RSpec.feature "Tag importer" do
-  include GoogleSheetHelper
+  include TaggingCsvHelper
   include PublishingApiHelper
 
   before do
-    stub_const("SHEET_KEY", "THE-KEY-123")
-    stub_const("SHEET_GID", "123456")
     Sidekiq::Testing.inline!
     @name = GDS::SSO.test_user.name
   end
 
   scenario "Importing tags" do
-    given_tagging_data_is_present_in_a_google_spreadsheet
-    when_i_provide_the_public_uri_of_this_spreadsheet
+    given_i_have_a_csv_file_of_tagging_data
+    when_i_upload_the_csv_file
     then_i_can_see_it_is_ready_for_importing
     then_i_can_preview_which_taggings_will_be_imported
     and_confirming_this_will_import_taggings
@@ -21,23 +19,35 @@ RSpec.feature "Tag importer" do
 
   scenario "Reimporting tags" do
     given_some_imported_tags
-    when_i_update_the_spreadsheet
-    and_refetch_the_tags
-    then_i_should_see_an_updated_preview
-  end
-
-  scenario "The spreadsheet contains bad data" do
-    given_no_tagging_data_is_available_at_a_spreadsheet_url
-    when_i_provide_the_public_uri_of_this_spreadsheet
-    then_i_see_the_import_failed
-    then_i_see_an_error_summary_instead_of_a_tagging_preview
-    when_i_correct_the_data_and_reimport
+    when_i_reimport_the_file
+    then_the_tag_mappings_are_rebuilt_from_the_file
     then_i_can_preview_which_taggings_will_be_imported
   end
 
+  scenario "The CSV file is missing required columns" do
+    given_i_have_a_csv_file_without_the_required_columns
+    when_i_try_to_upload_the_csv_file
+    then_i_see_which_columns_are_missing
+    and_no_import_has_been_created
+  end
+
+  scenario "The file is not a CSV" do
+    given_i_have_a_file_that_is_not_a_csv
+    when_i_try_to_upload_the_csv_file
+    then_i_am_told_to_upload_a_csv_file
+    and_no_import_has_been_created
+  end
+
+  scenario "Reimporting a legacy import created from a Google Sheets URL" do
+    given_a_legacy_import_created_from_a_google_sheets_url
+    when_i_reimport_the_legacy_import
+    then_i_see_the_import_failed
+    then_i_see_an_error_summary_instead_of_a_tagging_preview
+  end
+
   scenario "The spreadsheet contains a draft content item" do
-    given_tagging_data_is_present_in_a_google_spreadsheet
-    when_i_provide_the_public_uri_of_this_spreadsheet
+    given_i_have_a_csv_file_of_tagging_data
+    when_i_upload_the_csv_file
     then_i_can_see_it_is_ready_for_importing
     then_i_can_preview_which_taggings_will_be_imported
     and_confirming_only_valid_tags_will_be_imported
@@ -46,16 +56,16 @@ RSpec.feature "Tag importer" do
   end
 
   scenario "Deleting tagging spreadsheets" do
-    given_tagging_data_is_present_in_a_google_spreadsheet
-    when_i_provide_the_public_uri_of_this_spreadsheet
+    given_i_have_a_csv_file_of_tagging_data
+    when_i_upload_the_csv_file
     and_i_delete_the_tagging_spreadsheet
     then_it_is_no_longer_available
     and_it_has_been_marked_as_deleted
   end
 
   scenario "Ordering of tag mappings" do
-    given_tagging_data_is_present_in_a_google_spreadsheet
-    when_i_provide_the_public_uri_of_this_spreadsheet
+    given_i_have_a_csv_file_of_tagging_data
+    when_i_upload_the_csv_file
     then_i_can_see_it_is_ready_for_importing
     then_i_can_preview_which_taggings_will_be_imported
     and_confirming_this_will_import_taggings
@@ -70,26 +80,34 @@ RSpec.feature "Tag importer" do
     then_i_expect_tag_mappings_to_be_grouped_by_base_path
   end
 
-  def when_i_correct_the_data_and_reimport
-    given_tagging_data_is_present_in_a_google_spreadsheet
-    click_link I18n.t("tag_import.refresh")
+  def given_i_have_a_csv_file_of_tagging_data
+    @csv_content = tagging_csv_fixture
+    @csv_filename = "tagging.csv"
   end
 
-  def given_tagging_data_is_present_in_a_google_spreadsheet
-    stub_request(:get, google_sheet_url(key: SHEET_KEY, gid: SHEET_GID))
-      .to_return(status: 200, body: google_sheet_fixture)
+  def given_i_have_a_csv_file_without_the_required_columns
+    @csv_content = "content_base_path,link_title\n/content-1/,Education"
+    @csv_filename = "tagging.csv"
+  end
+
+  def given_i_have_a_file_that_is_not_a_csv
+    @csv_content = tagging_csv_fixture
+    @csv_filename = "tagging.txt"
   end
 
   def then_i_see_an_error_summary_instead_of_a_tagging_preview
     expect(page).to have_content "An error occured"
+    expect(page).to have_content I18n.t("errors.missing_csv_file")
   end
 
-  def given_no_tagging_data_is_available_at_a_spreadsheet_url
-    stub_request(:get, google_sheet_url(key: SHEET_KEY, gid: SHEET_GID))
-      .to_return(status: 404, body: "uh-oh")
+  def when_i_upload_the_csv_file
+    when_i_try_to_upload_the_csv_file
+    expect(BulkTagging::TaggingSpreadsheet.count).to eq 1
+    expect(BulkTagging::TaggingSpreadsheet.first.added_by.name).to eq @name
+    expect(BulkTagging::TaggingSpreadsheet.first.csv_file.filename.to_s).to eq @csv_filename
   end
 
-  def when_i_provide_the_public_uri_of_this_spreadsheet
+  def when_i_try_to_upload_the_csv_file
     publishing_api_has_taxons([])
 
     visit root_path
@@ -97,11 +115,38 @@ RSpec.feature "Tag importer" do
 
     click_link I18n.t("navigation.tag_importer")
     click_link I18n.t("tag_import.upload_sheet")
-    expect(page).to have_text(/how to generate a google spreadsheet url/i)
-    fill_in I18n.t("tag_import.sheet_url"), with: google_sheet_url(key: SHEET_KEY, gid: SHEET_GID)
-    click_button I18n.t("tag_import.upload")
-    expect(BulkTagging::TaggingSpreadsheet.count).to eq 1
-    expect(BulkTagging::TaggingSpreadsheet.first.added_by.name).to eq @name
+    expect(page).to have_text(I18n.t("tag_import.csv_help.title"))
+
+    with_tagging_csv_file(@csv_content, filename: @csv_filename) do |path|
+      attach_file I18n.t("tag_import.csv_file"), path
+      click_button I18n.t("tag_import.upload")
+    end
+  end
+
+  def then_i_see_which_columns_are_missing
+    expect(page).to have_content I18n.t("errors.csv_upload.missing_headers", headers: "link_content_id")
+  end
+
+  def then_i_am_told_to_upload_a_csv_file
+    expect(page).to have_content I18n.t("errors.csv_upload.not_csv")
+  end
+
+  def and_no_import_has_been_created
+    expect(BulkTagging::TaggingSpreadsheet.count).to eq 0
+  end
+
+  def given_a_legacy_import_created_from_a_google_sheets_url
+    @legacy_import = build(
+      :tagging_spreadsheet,
+      csv_file: nil,
+      url: "https://docs.google.com/spreadsheets/d/key/pub?gid=1&output=csv",
+    )
+    @legacy_import.save!(validate: false)
+  end
+
+  def when_i_reimport_the_legacy_import
+    visit tagging_spreadsheet_path(@legacy_import)
+    click_link I18n.t("tag_import.refresh")
   end
 
   def given_tagging_spreadsheet_exists
@@ -164,7 +209,7 @@ RSpec.feature "Tag importer" do
   end
 
   def and_confirming_this_will_import_taggings
-    stub_publishing_api_has_lookups(google_sheet_content_items)
+    stub_publishing_api_has_lookups(tagging_csv_content_items)
     stub_publishing_api_has_links(content_id: "content-2-cid", links: { taxons: [] })
     stub_publishing_api_has_links(content_id: "content-1-cid", links: { taxons: [] })
     link_update1 = stub_publishing_api_patch_links(
@@ -192,7 +237,7 @@ RSpec.feature "Tag importer" do
   end
 
   def and_confirming_only_valid_tags_will_be_imported
-    stub_publishing_api_has_lookups(google_sheet_content_items_with_draft)
+    stub_publishing_api_has_lookups(tagging_csv_content_items_with_draft)
     stub_publishing_api_has_links(content_id: "content-2-cid", links: { taxons: [] })
     stub_publishing_api_has_links(content_id: "content-1-cid", links: { taxons: [] })
     link_update1 = stub_publishing_api_patch_links(
@@ -213,28 +258,20 @@ RSpec.feature "Tag importer" do
   end
 
   def given_some_imported_tags
-    given_tagging_data_is_present_in_a_google_spreadsheet
-    when_i_provide_the_public_uri_of_this_spreadsheet
+    given_i_have_a_csv_file_of_tagging_data
+    when_i_upload_the_csv_file
     then_i_can_preview_which_taggings_will_be_imported
   end
 
-  def when_i_update_the_spreadsheet
-    extra_row = google_sheet_row(
-      content_base_path: "/content-2/",
-      link_title: "GDS",
-      link_content_id: "gds-content-id",
-      link_type: "taxons",
-    )
-    stub_request(:get, google_sheet_url(key: SHEET_KEY, gid: SHEET_GID))
-      .to_return(status: 200, body: google_sheet_fixture([extra_row]))
+  def when_i_reimport_the_file
+    @original_tag_mapping_ids = BulkTagging::TagMapping.pluck(:id)
+    click_link I18n.t("tag_import.refresh")
   end
 
-  def and_refetch_the_tags
-    expect { click_link I18n.t("tag_import.refresh") }.to(change(BulkTagging::TagMapping, :count).by(1))
-  end
-
-  def then_i_should_see_an_updated_preview
-    expect_page_to_contain_details_of(tag_mappings: BulkTagging::TagMapping.all)
+  def then_the_tag_mappings_are_rebuilt_from_the_file
+    expect(page).to have_content I18n.t("tag_import.import_refetched")
+    expect(BulkTagging::TagMapping.count).to eq 2
+    expect(BulkTagging::TagMapping.pluck(:id)).not_to include(*@original_tag_mapping_ids)
   end
 
   def and_i_delete_the_tagging_spreadsheet

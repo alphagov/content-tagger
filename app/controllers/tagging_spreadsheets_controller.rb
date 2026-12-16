@@ -6,20 +6,17 @@ class TaggingSpreadsheetsController < ApplicationController
   end
 
   def new
-    render :new, locals: { tagging_spreadsheet: BulkTagging::TaggingSpreadsheet.new }
+    render :new, locals: { form: TaggingSpreadsheetUploadForm.new }
   end
 
   def create
-    tagging_spreadsheet = BulkTagging::TaggingSpreadsheet.new(tagging_spreadsheet_params)
-    tagging_spreadsheet.user_uid = current_user.uid
-    tagging_spreadsheet.state = "uploaded"
+    form = TaggingSpreadsheetUploadForm.new(tagging_spreadsheet_params.merge(user_uid: current_user.uid))
 
-    if tagging_spreadsheet.valid?
-      tagging_spreadsheet.save!
-      InitialTaggingImport.perform_async(tagging_spreadsheet.id)
-      redirect_to tagging_spreadsheet_path(tagging_spreadsheet), success: I18n.t("tag_import.import_created")
+    if form.save
+      InitialTaggingImport.perform_async(form.tagging_spreadsheet.id)
+      redirect_to tagging_spreadsheet_path(form.tagging_spreadsheet), success: I18n.t("tag_import.import_created")
     else
-      render :new, locals: { tagging_spreadsheet: }
+      render :new, locals: { form: }, status: :unprocessable_content
     end
   end
 
@@ -88,9 +85,6 @@ private
   end
 
   def tagging_spreadsheet_params
-    taggging_params = params.require(:bulk_tagging_tagging_spreadsheet).permit(:url, :description)
-    taggging_params["url"] = taggging_params["url"].strip
-
-    taggging_params
+    params.fetch(:tagging_spreadsheet, {}).permit(:file, :description)
   end
 end

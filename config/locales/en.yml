@@ -14,11 +14,15 @@ en:
   errors:
     invalid_taxon: There was a problem with your request. We have been notified of the issue and will fix it as soon as possible.
     invalid_taxon_base_path: A <a href="%{taxon_path}">taxon</a> with this slug already exists. If the taxon has been deleted, you can restore it.
-    invalid_hostname: Is not a Google Docs URL
-    invalid_path: Does not have the expected public path /spreadsheets/d/<id>/pub
-    missing_gid: Is missing a Google Spreadsheet ID parameter (gid)
-    missing_output: Is missing the parameter output as csv
-    spreadsheet_download_error: There is a problem downloading the spreadsheet, please make sure the URL works.
+    missing_csv_file: This import was created from a Google Sheets URL, which is no longer supported. Upload the data as a CSV file instead.
+    csv_upload:
+      missing: Select a CSV file to upload
+      not_csv: The selected file must be a CSV file (ending in .csv)
+      too_large: The selected file must be smaller than %{max_size}
+      invalid_encoding: The selected file must be saved with UTF-8 encoding
+      missing_headers: "The selected file is missing these column headers: %{headers}"
+      no_rows: The selected file has no rows of data
+      malformed: "The selected file could not be read as a CSV: %{message}"
     circular_dependency:
       on_self: "Includes the taxon being edited - you can't set a taxon as the parent of itself."
   taggings:
@@ -30,12 +34,22 @@ en:
   tag_import:
     upload_sheet: Upload spreadsheet
     upload: Upload
-    refresh: Refresh spreadsheet
-    sheet_url: Spreadsheet URL
+    refresh: Re-import file
+    csv_file: CSV file
+    csv_file_hint: Upload a CSV file from your computer. It must be smaller than %{max_size}.
+    uploaded_file: "Uploaded file: %{filename}"
+    csv_help:
+      title: How to format your CSV file
+      intro: "The first row of the file must contain these column headers:"
+      content_base_path: the path of the page on GOV.UK, for example /guidance/example
+      link_title: the title of the taxon to tag the page to
+      link_content_id: the content ID of that taxon
+      export: If your data is in a spreadsheet, export or download it as comma-separated values (.csv) with UTF-8 encoding.
+      example_link: Download an example CSV file
     delete: Delete
     start_tagging: "Start tagging"
     import_created: Your spreadsheet is now uploading. This can take a few minutes. Refresh this page to see which pages are ready to tag.
-    import_refetched: Your spreadsheet is now re-uploading. This can take a few minutes. Refresh this page to see which pages are ready to tag.
+    import_refetched: Your file is now being re-imported. This can take a few minutes. Refresh this page to see which pages are ready to tag.
     import_removed: Import has been removed.
     errors:
       invalid_content_id: We could not find this URL on GOV.UK.

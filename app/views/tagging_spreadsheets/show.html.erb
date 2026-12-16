@@ -13,7 +13,11 @@
   </p>
 <% end %>
 <div class='view-on-site'>
-  <%= link_to "View on Google Docs", safe_href(tagging_spreadsheet.url), target: "_blank", rel: "noopener" %>
+  <% if tagging_spreadsheet.csv_file.attached? %>
+    <p><%= I18n.t("tag_import.uploaded_file", filename: tagging_spreadsheet.csv_file.filename) %></p>
+  <% elsif tagging_spreadsheet.url.present? %>
+    <%= link_to "View on Google Docs", safe_href(tagging_spreadsheet.url), target: "_blank", rel: "noopener" %>
+  <% end %>
 </div>
 
 <%= render "tag_update_preview",

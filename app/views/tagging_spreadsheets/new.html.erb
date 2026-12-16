@@ -7,11 +7,13 @@
 
 <div class="row">
   <div class="col-md-8">
-    <%= simple_form_for tagging_spreadsheet, url: tagging_spreadsheets_path do |f| %>
+    <%= simple_form_for form, as: :tagging_spreadsheet, url: tagging_spreadsheets_path, html: { multipart: true } do |f| %>
       <div class="form-group">
-        <%= f.input :url,
-          input_html: { type: :text, class: "form-control" },
-          label: I18n.t("tag_import.sheet_url") %>
+        <%= f.input :file,
+          as: :file,
+          input_html: { accept: ".csv,text/csv" },
+          label: I18n.t("tag_import.csv_file"),
+          hint: I18n.t("tag_import.csv_file_hint", max_size: number_to_human_size(TaggingSpreadsheetUploadForm::MAX_FILE_SIZE)) %>
         <%= f.input :description, input_html: { class: "form-control" } %>
 
         <%= f.submit I18n.t("tag_import.upload"), class: "btn btn-lg btn-success" %>
@@ -19,6 +21,6 @@
     <% end %>
   </div>
   <div class="col-md-4">
-    <%= render "shared/help", example_spreadsheet: "https://docs.google.com/spreadsheets/d/1CkmNClwusFBfhMRcE2wEO96RgAi85WrukdQKRDlVuos/pub" %>
+    <%= render "csv_help" %>
   </div>
 </div>

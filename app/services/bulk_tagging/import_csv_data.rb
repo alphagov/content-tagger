@@ -1,7 +1,7 @@
 require "csv"
 
 module BulkTagging
-  class FetchRemoteData
+  class ImportCsvData
     attr_reader :tagging_spreadsheet
     attr_accessor :errors
 
@@ -15,12 +15,10 @@ module BulkTagging
     end
 
     def call
-      response
+      return [missing_csv_file_error] unless tagging_spreadsheet.csv_file.attached?
+
       process_spreadsheet
       errors
-    rescue StandardError => e
-      GovukError.notify(e)
-      [spreadsheet_download_error]
     end
 
   private
@@ -49,24 +47,15 @@ module BulkTagging
     end
 
     def parsed_data
-      CSV.parse(sheet_data, headers: true)
+      CSV.parse(csv_content, headers: true)
     end
 
-    def spreadsheet_download_error
-      I18n.t("errors.spreadsheet_download_error")
+    def csv_content
+      tagging_spreadsheet.csv_file.download.dup.force_encoding(Encoding::UTF_8)
     end
 
-    def response
-      @response = HTTParty.get tagging_spreadsheet.url
-      if @response.code == 200
-        @response
-      else
-        raise StandardError, "error code from httparty"
-      end
-    end
-
-    def sheet_data
-      response.body
+    def missing_csv_file_error
+      I18n.t("errors.missing_csv_file")
     end
   end
 end

@@ -1,0 +1,21 @@
+<div class="panel panel-default">
+  <div class="panel-heading">
+    <div class="panel-title">
+      <i class="glyphicon glyphicon-info-sign"></i>
+      <%= I18n.t("tag_import.csv_help.title") %>
+    </div>
+  </div>
+  <div class="panel-body">
+    <p><%= I18n.t("tag_import.csv_help.intro") %></p>
+    <ul>
+      <li><strong>content_base_path</strong>: <%= I18n.t("tag_import.csv_help.content_base_path") %></li>
+      <li><strong>link_title</strong>: <%= I18n.t("tag_import.csv_help.link_title") %></li>
+      <li><strong>link_content_id</strong>: <%= I18n.t("tag_import.csv_help.link_content_id") %></li>
+    </ul>
+    <p><%= I18n.t("tag_import.csv_help.export") %></p>
+
+    <p class="explain">
+      <%= link_to I18n.t("tag_import.csv_help.example_link"), "/examples/tagging_spreadsheet_example.csv", download: true %>
+    </p>
+  </div>
+</div>
