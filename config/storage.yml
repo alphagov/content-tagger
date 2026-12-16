@@ -1,0 +1,14 @@
+test:
+  service: Disk
+  root: <%= Rails.root.join("tmp/storage") %>
+
+local:
+  service: Disk
+  root: <%= Rails.root.join("storage") %>
+
+# Credentials are not set here: the AWS SDK picks them up from the
+# environment (for example the pod's IAM role).
+amazon:
+  service: S3
+  bucket: <%= ENV["AWS_S3_BUCKET_NAME"] %>
+  region: <%= ENV.fetch("AWS_REGION", "eu-west-1") %>
