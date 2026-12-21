@@ -27,7 +27,7 @@
     "extends": "stylelint-config-gds/scss.js"
   },
   "devDependencies": {
-    "glob": "15.0.5",
+    "glob": "15.0.8",
     "postcss": "^8.5.32",
     "standardx": "^7.0.0",
     "stylelint": "^17.16.0",
