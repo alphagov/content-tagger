@@ -78,6 +78,8 @@ Rails.application.routes.draw do
 
   resources :tagging_history, only: %i[index show]
 
+  mount Flipflop::Engine => "/flipflop"
+
   if Rails.env.development?
     require "sidekiq/web"
     mount Sidekiq::Web => "/sidekiq"

@@ -49,5 +49,7 @@ module ContentTagger
 
     # Don't generate system test files.
     config.generators.system_tests = nil
+
+    config.flipflop.dashboard_access_filter = -> { head :forbidden unless Rails.env.development? || %(integration).include?(GovukEnvironment.current) }
   end
 end
