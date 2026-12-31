@@ -529,7 +529,7 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "content-tagger@workspace:."
   dependencies:
-    glob: 15.0.16
+    glob: 15.0.17
     postcss: ^8.5.32
     standardx: ^7.0.0
     stylelint: ^17.16.0
@@ -1395,13 +1395,13 @@ __metadata:
   languageName: node
   linkType: hard
 
-"glob@npm:15.0.16":
-  version: 15.0.16
-  resolution: "glob@npm:15.0.16"
+"glob@npm:15.0.17":
+  version: 15.0.17
+  resolution: "glob@npm:15.0.17"
   dependencies:
     minimatch: ^11.0.28
     path-scurry: ^4.1.6
-  checksum: 5e6b931403cb1d95b46f34d907e3b66d0dca71eb872589f01e124da86064d46afe3f414832c21051d9e63e9ca1f40c4c72f8c8bd41f7e2562ae6f352b0e95b6d
+  checksum: c19af8311944b4a6cdbfec1f9bd4bf0601dafe30b44bbcb0ba74f51e76a7c196e76a37579af614e57a227fd1f53036fe8fb7b79578b0afeb5e2d9f72f96e9f8a
   languageName: node
   linkType: hard
 
