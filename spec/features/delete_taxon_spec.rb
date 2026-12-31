@@ -161,7 +161,7 @@ RSpec.feature "Delete Taxon" do
 
   def then_i_see_a_basic_prompt_to_delete
     expect(page).to have_text('You are about to delete "Taxon 1"')
-    expect(page).not_to have_text("Before you delete this taxon, make sure you've")
+    expect(page).to have_no_text("Before you delete this taxon, make sure you've")
     expect(page).to have_link("Cancel")
     expect(page).to have_button("Delete and redirect")
   end
@@ -207,7 +207,7 @@ RSpec.feature "Delete Taxon" do
     expect(@patch_links_request).to have_been_made
 
     # This is the taxons index page and not the trash page
-    expect(page).to have_content @taxon.fetch(:title)
+    expect(page).to have_text @taxon.fetch(:title)
   end
 
   def then_i_expect_to_see_the_child_taxon

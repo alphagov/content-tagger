@@ -84,7 +84,7 @@ RSpec.describe "flagging a content item" do
   end
 
   def then_the_content_item_should_be_flagged_as_needs_help
-    expect(page).to have_content "Flagged: needs publisher review"
+    expect(page).to have_text "Flagged: needs publisher review"
   end
 
   def and_i_flag_the_first_content_item_as_missing_a_relevant_topic
@@ -101,23 +101,23 @@ RSpec.describe "flagging a content item" do
   end
 
   def then_the_content_item_should_be_flagged_as_missing_topic
-    expect(page).to have_content "Flagged: needs IA review"
+    expect(page).to have_text "Flagged: needs IA review"
   end
 
   def and_the_suggested_topic_should_be_displayed
-    expect(page).to have_content "Suggested topic: cool new topic"
+    expect(page).to have_text "Suggested topic: cool new topic"
   end
 
   def then_the_flagged_content_items_should_be_labelled_correctly
-    expect(page).to have_content "Flagged: needs publisher review"
-    expect(page).to have_content "Flagged: needs IA review"
+    expect(page).to have_text "Flagged: needs publisher review"
+    expect(page).to have_text "Flagged: needs IA review"
   end
 
   def then_the_content_item_should_no_longer_be_flagged
-    expect(page).not_to have_content "Flagged: needs publisher review"
+    expect(page).to have_no_text "Flagged: needs publisher review"
   end
 
   def and_the_need_help_comment_should_be_displayed
-    expect(page).to have_content "Comment: I don't know what I'm doing"
+    expect(page).to have_text "Comment: I don't know what I'm doing"
   end
 end

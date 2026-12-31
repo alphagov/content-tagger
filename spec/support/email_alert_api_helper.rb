@@ -8,7 +8,7 @@ module EmailAlertApiHelper
       .with(query: hash_including({}))
       .to_return(
         status: 200,
-        body: get_subscriber_list_response(active_subscriptions_count: 24_601).to_json,
+        body: get_subscriber_list_response("active_subscriptions_count" => 24_601).to_json,
       )
   end
 

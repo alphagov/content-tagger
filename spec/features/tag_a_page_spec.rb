@@ -199,7 +199,7 @@ RSpec.describe "Tagging content" do
   end
 
   def then_i_am_on_the_page_for_an_item
-    expect(page).to have_content "This Is A Content Item"
+    expect(page).to have_text "This Is A Content Item"
   end
   alias_method :then_i_am_on_the_page_for_the_item, :then_i_am_on_the_page_for_an_item
 
@@ -215,11 +215,11 @@ RSpec.describe "Tagging content" do
   end
 
   def then_i_see_that_the_path_was_not_found
-    expect(page).to have_content "No page found with this path"
+    expect(page).to have_text "No page found with this path"
   end
 
   def and_i_see_the_url_is_invalid
-    expect(page).to have_content "Not a known URL on GOV.UK"
+    expect(page).to have_text "Not a known URL on GOV.UK"
   end
 
   def when_i_select_an_additional_taxon(selection)
@@ -235,7 +235,7 @@ RSpec.describe "Tagging content" do
   end
 
   def then_i_see_that_there_is_a_conflict
-    expect(page).to have_content "Somebody changed the tags before you could"
+    expect(page).to have_text "Somebody changed the tags before you could"
   end
 
   def and_i_submit_the_form

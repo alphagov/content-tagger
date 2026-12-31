@@ -81,7 +81,7 @@ RSpec.feature "Tag importer" do
   end
 
   def then_i_see_an_error_summary_instead_of_a_tagging_preview
-    expect(page).to have_content "An error occured"
+    expect(page).to have_text "An error occured"
   end
 
   def given_no_tagging_data_is_available_at_a_spreadsheet_url
@@ -123,7 +123,7 @@ RSpec.feature "Tag importer" do
     first_row = rows.first
 
     BulkTagging::TagMapping.find_each do |tag_mapping|
-      expect(page).to have_content(tag_mapping.content_base_path, count: 1)
+      expect(page).to have_text(tag_mapping.content_base_path, count: 1)
       expect(first_row.text).to include(tag_mapping.link_title)
     end
   end
@@ -157,9 +157,9 @@ RSpec.feature "Tag importer" do
 
   def expect_page_to_contain_details_of(tag_mappings: [])
     tag_mappings.each do |tag_mapping|
-      expect(page).to have_content tag_mapping.content_base_path
-      expect(page).to have_content tag_mapping.link_title
-      expect(page).to have_content tag_mapping.link_type
+      expect(page).to have_text tag_mapping.content_base_path
+      expect(page).to have_text tag_mapping.link_title
+      expect(page).to have_text tag_mapping.link_type
     end
   end
 
@@ -262,7 +262,7 @@ RSpec.feature "Tag importer" do
 
     row = first("table tbody tr")
 
-    expect(row).to have_selector(".label-warning", text: state_message)
+    expect(row).to have_css(".label-warning", text: state_message)
     visit tagging_spreadsheet_path(tagging_spreadsheet)
   end
 
@@ -272,7 +272,7 @@ RSpec.feature "Tag importer" do
     state = tagging_spreadsheet.state.humanize
     row = first("table tbody tr")
 
-    expect(row).to have_selector(".label-danger", text: state)
+    expect(row).to have_css(".label-danger", text: state)
     visit tagging_spreadsheet_path(tagging_spreadsheet)
   end
 

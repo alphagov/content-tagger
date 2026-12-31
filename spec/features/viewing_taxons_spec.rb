@@ -212,12 +212,12 @@ RSpec.describe "Viewing taxons" do
   end
 
   def then_i_see_the_count_of_tagged_content
-    expect(page).to have_content("Total tagged pages: 2")
+    expect(page).to have_text("Total tagged pages: 2")
   end
 
   def then_i_see_tagged_content
-    expect(page).to have_content("Green Apples")
-    expect(page).to have_content("Red Apples")
+    expect(page).to have_text("Green Apples")
+    expect(page).to have_text("Red Apples")
   end
 
   def when_i_view_the_root_taxon
@@ -282,7 +282,7 @@ RSpec.describe "Viewing taxons" do
 
     rendered_titles.zip(expected_titles).each do |rendered, expected|
       within rendered do
-        expect(page).to have_content expected
+        expect(page).to have_text expected
       end
     end
     expect(rendered_titles.count).to eq expected_titles.count
@@ -300,18 +300,18 @@ RSpec.describe "Viewing taxons" do
 
     expect(rendered_titles.count).to eq 4
     within ".taxon-focus" do
-      expect(page).to have_content("Fruits")
+      expect(page).to have_text("Fruits")
     end
     within ".taxon-children .taxon-depth-1" do
-      expect(page).to have_content("Apples")
+      expect(page).to have_text("Apples")
     end
     within ".taxon-children .taxon-depth-2" do
-      expect(page).to have_content("Cox")
+      expect(page).to have_text("Cox")
     end
   end
 
   def then_i_see_the_taxon_hierarchy_in_chevrons
-    expect(page).to have_content "Fruits > Apples > Cox"
+    expect(page).to have_text "Fruits > Apples > Cox"
   end
 
   def then_i_see_the_taxon_content_id
@@ -319,14 +319,14 @@ RSpec.describe "Viewing taxons" do
   end
 
   def then_i_see_the_number_of_email_subscribers
-    expect(page).to have_content "email subscribers"
-    expect(page).to have_content "24601"
+    expect(page).to have_text "email subscribers"
+    expect(page).to have_text "24601"
   end
 
   def then_i_do_not_see_the_number_of_email_subscribers
-    expect(page).to have_content "email subscribers"
-    expect(page).to have_content "?"
-    expect(page).not_to have_content "24601"
+    expect(page).to have_text "email subscribers"
+    expect(page).to have_text "?"
+    expect(page).to have_no_text "24601"
   end
 
   def and_i_can_download_the_taxonomy_in_csv_form
@@ -352,11 +352,11 @@ RSpec.describe "Viewing taxons" do
   end
 
   def then_i_see_associated_taxons
-    expect(page).to have_content("Associated taxons")
+    expect(page).to have_text("Associated taxons")
 
     within(".associated-taxons") do
-      expect(page).to have_content("Pears")
-      expect(page).to have_content("Oranges")
+      expect(page).to have_text("Pears")
+      expect(page).to have_text("Oranges")
     end
   end
 
