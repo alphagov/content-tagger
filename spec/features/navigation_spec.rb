@@ -67,22 +67,22 @@ RSpec.feature "Navigation" do
 
   def then_i_dont_have_any_options_in_the_nav_bar
     within "#navbar-header-menu-items" do
-      expect(page).not_to have_text "Edit a page"
-      expect(page).not_to have_text "Bulk tag"
-      expect(page).not_to have_text "Edit taxonomy"
-      expect(page).not_to have_text "Tagging history"
-      expect(page).not_to have_text "Taxonomy Health"
-      expect(page).not_to have_text "Projects"
+      expect(page).to have_no_text "Edit a page"
+      expect(page).to have_no_text "Bulk tag"
+      expect(page).to have_no_text "Edit taxonomy"
+      expect(page).to have_no_text "Tagging history"
+      expect(page).to have_no_text "Taxonomy Health"
+      expect(page).to have_no_text "Projects"
     end
   end
 
   def then_i_can_only_see_the_tagathon_options_in_the_nav_bar
     within "nav .navbar-nav" do
-      expect(page).not_to have_text "Edit a page"
-      expect(page).not_to have_text "Bulk tag"
-      expect(page).not_to have_text "Edit taxonomy"
-      expect(page).not_to have_text "Tagging history"
-      expect(page).not_to have_text "Taxonomy Health"
+      expect(page).to have_no_text "Edit a page"
+      expect(page).to have_no_text "Bulk tag"
+      expect(page).to have_no_text "Edit taxonomy"
+      expect(page).to have_no_text "Tagging history"
+      expect(page).to have_no_text "Taxonomy Health"
       expect(page).to have_text "Projects"
     end
   end

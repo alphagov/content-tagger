@@ -34,7 +34,7 @@ RSpec.describe "Reporting missing taxons to the IA team" do
   end
 
   def then_i_can_see_the_suggested_terms
-    expect(page).to have_content("foo")
-    expect(page).to have_content("bar")
+    expect(page).to have_text("foo")
+    expect(page).to have_text("bar")
   end
 end

@@ -156,7 +156,7 @@ RSpec.feature "Projects" do
 
   def then_i_see_the_content_item_and_its_tag_data
     within(".content-item:first") do
-      expect(page).to have_content @content_item.title
+      expect(page).to have_text @content_item.title
       on_page_taxons = find(".select2")["data-taxons"]
       expect(on_page_taxons).to eql @taxons.to_s
     end
@@ -268,69 +268,69 @@ RSpec.feature "Projects" do
   end
 
   def then_i_can_see_my_new_project_in_the_list
-    expect(page).to have_content "my_project"
+    expect(page).to have_text "my_project"
   end
 
   def then_i_see_an_duplicate_content_error_message
-    expect(page).to have_content "The project was not created"
-    expect(page).to have_content "https://www.gov.uk/vat-rates"
+    expect(page).to have_text "The project was not created"
+    expect(page).to have_text "https://www.gov.uk/vat-rates"
   end
 
   def then_i_see_the_project_has_been_deleted
-    expect(page).to have_content "You have successfully deleted the project"
-    expect(page).not_to have_content "project title"
+    expect(page).to have_text "You have successfully deleted the project"
+    expect(page).to have_no_text "project title"
   end
 
   def then_i_can_see_todo_content_items_for_that_project
     @project.content_items.each do |content_item|
-      expect(page).to have_content content_item.title
+      expect(page).to have_text content_item.title
     end
   end
 
   def then_i_only_see_done_content_items
-    expect(page).to have_content @done_content_item.title
-    expect(page).not_to have_content @flagged_content_item.title
-    expect(page).not_to have_content @incomplete_content_item.title
+    expect(page).to have_text @done_content_item.title
+    expect(page).to have_no_text @flagged_content_item.title
+    expect(page).to have_no_text @incomplete_content_item.title
   end
 
   def then_i_only_see_flagged_content_items
-    expect(page).not_to have_content @done_content_item.title
-    expect(page).to have_content @flagged_content_item.title
-    expect(page).not_to have_content @incomplete_content_item.title
+    expect(page).to have_no_text @done_content_item.title
+    expect(page).to have_text @flagged_content_item.title
+    expect(page).to have_no_text @incomplete_content_item.title
   end
 
   def then_i_can_see_todo_content_items
-    expect(page).not_to have_content @done_content_item.title
-    expect(page).not_to have_content @flagged_content_item.title
-    expect(page).to have_content @incomplete_content_item.title
+    expect(page).to have_no_text @done_content_item.title
+    expect(page).to have_no_text @flagged_content_item.title
+    expect(page).to have_text @incomplete_content_item.title
   end
 
   def then_i_only_see_content_items_matching_the_text_search
-    expect(page).not_to have_content @done_content_item.title
-    expect(page).not_to have_content @flagged_content_item.title
-    expect(page).not_to have_content @incomplete_content_item.title
-    expect(page).to have_content "Foo item"
+    expect(page).to have_no_text @done_content_item.title
+    expect(page).to have_no_text @flagged_content_item.title
+    expect(page).to have_no_text @incomplete_content_item.title
+    expect(page).to have_text "Foo item"
   end
 
   def then_the_bulk_tagging_interface_is_present
-    expect(page).to have_selector ".bulk-tagger"
+    expect(page).to have_css ".bulk-tagger"
   end
 
   def then_there_is_no_bulk_tagging_interface
-    expect(page).not_to have_selector ".bulk-tagger"
+    expect(page).to have_no_css ".bulk-tagger"
   end
 
   def then_the_content_item_should_not_show_in_the_to_do_list
-    expect(page).not_to have_content "Foo"
+    expect(page).to have_no_text "Foo"
   end
 
   def then_the_tagging_progress_for_the_organisations_will_be_shown
     within "table#tagging-progress" do
-      expect(page).to have_content "department-for-transport 5844 1072 18.34%"
-      expect(page).to have_content "high-speed-two-limited 753 744 98.80%"
-      expect(page).to have_content "home-office 7475 0 0.00%"
-      expect(page).to have_content "maritime-and-coastguard-agency 0 0 0.00%"
-      expect(page).to have_content "Totals 14072 1816 12.91%"
+      expect(page).to have_text "department-for-transport 5844 1072 18.34%"
+      expect(page).to have_text "high-speed-two-limited 753 744 98.80%"
+      expect(page).to have_text "home-office 7475 0 0.00%"
+      expect(page).to have_text "maritime-and-coastguard-agency 0 0 0.00%"
+      expect(page).to have_text "Totals 14072 1816 12.91%"
     end
   end
 

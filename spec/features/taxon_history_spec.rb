@@ -68,12 +68,12 @@ RSpec.feature "Taxon history" do
   end
 
   def then_i_will_see_the_version_history_on_the_taxon_page
-    expect(page).to have_content "(#1)"
-    expect(page).to have_content "internal_change_note User research shows that the title was too generic"
-    expect(page).to have_content 'title "Business" → "Business tax"'
+    expect(page).to have_text "(#1)"
+    expect(page).to have_text "internal_change_note User research shows that the title was too generic"
+    expect(page).to have_text 'title "Business" → "Business tax"'
   end
 
   def and_there_will_not_be_an_empty_associated_taxon_change
-    expect(page).not_to have_content 'associated_taxons nil → [""]'
+    expect(page).to have_no_text 'associated_taxons nil → [""]'
   end
 end

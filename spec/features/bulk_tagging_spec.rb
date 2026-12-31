@@ -275,7 +275,7 @@ RSpec.feature "Bulk tagging" do
   end
 
   def then_i_can_see_a_progress_bar
-    expect(page).to have_selector(".progress-bar")
+    expect(page).to have_css(".progress-bar")
 
     bar = find(".progress-bar")
     max_value = bar["aria-valuemax"]

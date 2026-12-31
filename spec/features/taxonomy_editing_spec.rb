@@ -446,33 +446,33 @@ RSpec.feature "Taxonomy editing" do
   end
 
   def then_i_can_see_a_generic_error_message
-    expect(page).to have_selector(".alert", text: /there was a problem with your request/i)
+    expect(page).to have_css(".alert", text: /there was a problem with your request/i)
   end
 
   def then_i_can_see_a_specific_error_message
-    expect(page).to have_selector(".alert", text: /a taxon with this slug already exists/i)
+    expect(page).to have_css(".alert", text: /a taxon with this slug already exists/i)
   end
 
   def then_i_can_see_a_base_path_help_message
-    expect(page).to have_content I18n.t("views.taxons.base_path_hint")
+    expect(page).to have_text I18n.t("views.taxons.base_path_hint")
   end
 
   def then_a_taxon_is_created
     expect(@create_item).to have_been_requested
     expect(@create_links).to have_been_requested
-    expect(page).to have_content I18n.t("controllers.taxons.create_success")
+    expect(page).to have_text I18n.t("controllers.taxons.create_success")
   end
 
   def then_a_taxon_with_associated_taxons_is_created
     expect(@create_item).to have_been_requested
     expect(@create_links_with_associated_taxons).to have_been_requested
-    expect(page).to have_content I18n.t("controllers.taxons.create_success")
+    expect(page).to have_text I18n.t("controllers.taxons.create_success")
   end
 
   def then_a_taxon_with_an_url_override_is_created
     expect(@create_item).to have_been_requested
     expect(@create_item_with_url_override).to have_been_requested
-    expect(page).to have_content I18n.t("controllers.taxons.create_success")
+    expect(page).to have_text I18n.t("controllers.taxons.create_success")
   end
 
   def then_my_taxon_is_updated
@@ -481,7 +481,7 @@ RSpec.feature "Taxonomy editing" do
   end
 
   def then_the_parent_is_correctly_prefilled
-    expect(find("#taxon_parent_content_id").value).to eq("ID-1")
+    expect(find_by_id("taxon_parent_content_id").value).to eq("ID-1")
   end
 
   def and_my_taxon_is_not_published
@@ -489,11 +489,11 @@ RSpec.feature "Taxonomy editing" do
   end
 
   def then_the_base_path_prefix_hint_is_updated
-    expect(find(".js-path-prefix-hint")).to have_content "Base path must start with /transport"
+    expect(find(".js-path-prefix-hint")).to have_text "Base path must start with /transport"
   end
 
   def then_the_base_path_shows_as_invalid
-    expect(page).to have_content "Base path must start with /transport"
+    expect(page).to have_text "Base path must start with /transport"
   end
 
   def parent_taxon_json

@@ -99,7 +99,7 @@ RSpec.feature "Taxon Search" do
     expect(page).to have_text(@taxon1[:title])
     expect(page).to have_text(@taxon2[:title])
 
-    expect(page).not_to have_text(@taxon3[:title])
+    expect(page).to have_no_text(@taxon3[:title])
   end
 
   def and_i_can_see_pagination_links
@@ -117,8 +117,8 @@ RSpec.feature "Taxon Search" do
     expect(find("li.page.active").text).to eq("1")
 
     # We also have Next and Last links
-    expect(pagination_list).to have_selector("li.next_page", text: /next/i)
-    expect(pagination_list).to have_selector("li.last", text: /last/i)
+    expect(pagination_list).to have_css("li.next_page", text: /next/i)
+    expect(pagination_list).to have_css("li.last", text: /last/i)
   end
 
   def when_i_visit_the_next_page
@@ -132,8 +132,8 @@ RSpec.feature "Taxon Search" do
   def then_i_can_see_the_second_page_of_taxons
     expect(page).to have_text(@taxon3[:title])
 
-    expect(page).not_to have_text(@taxon1[:title])
-    expect(page).not_to have_text(@taxon2[:title])
+    expect(page).to have_no_text(@taxon1[:title])
+    expect(page).to have_no_text(@taxon2[:title])
   end
 
   def then_i_can_see_all_the_taxons
@@ -142,13 +142,13 @@ RSpec.feature "Taxon Search" do
   end
 
   def when_i_search_for_taxons
-    find("#taxon_search_query").set("Taxon 2")
+    find_by_id("taxon_search_query").set("Taxon 2")
     click_button "Search"
   end
 
   def then_i_can_see_my_search_results
     expect(page).to have_text(@taxon2[:title])
 
-    expect(page).not_to have_text(@taxon1[:title])
+    expect(page).to have_no_text(@taxon1[:title])
   end
 end
