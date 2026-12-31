@@ -72,7 +72,7 @@ RSpec.describe "Tagging content" do
     @tagging_request = stub_request(:patch, "#{Plek.find('publishing-api')}/v2/links/MY-CONTENT-ID")
       .to_return(status: 200)
 
-    all(".related-item-path")[0].set("/pay-vat")
+    first(".related-item-path").set("/pay-vat")
   end
 
   def when_i_add_a_path_which_does_not_match_a_content_item
